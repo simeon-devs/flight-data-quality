@@ -1,0 +1,23 @@
+UAT for table: rda_otp_daily
+
+[PASS  ] 1   Schema matches the specification                                                            8 columns checked
+[PASS  ] 2a  Row count at least 1                                                                        360 rows
+[PASS  ] 2b  Reconciliation: scheduled flights add up to the rows in flights_clean                       table 570,266 vs source 570,266 (difference 0)
+[PASS  ] 2b  Reconciliation: cancelled flights add up to the cancelled rows in flights_clean             table 4,864 vs source 4,864 (difference 0)
+[PASS  ] 3   Key is unique and not null (flight_date, airline)                                           0 duplicate keys, 0 rows with a null key part
+[PASS  ] 4   Nulls in flight_date at most 0.0%                                                           0 nulls (0.00%)
+[PASS  ] 4   Nulls in airline at most 0.0%                                                               0 nulls (0.00%)
+[PASS  ] 4   Nulls in scheduled_flights at most 0.0%                                                     0 nulls (0.00%)
+[PASS  ] 4   Nulls in otp_rate at most 0.0%                                                              0 nulls (0.00%)
+[PASS  ] 4   Nulls in avg_arr_delay_minutes at most 1.0%                                                 0 nulls (0.00%)
+[PASS  ] 5   Business rule: cancelled plus diverted never exceed scheduled flights                       0 rows break the rule
+[PASS  ] 5   Business rule: on-time arrivals never exceed completed flights                              0 rows break the rule
+[PASS  ] 5   Business rule: otp_rate is between 0 and 1                                                  0 rows break the rule
+[PASS  ] 5   Business rule: dates fall inside the reporting period                                       0 rows break the rule
+[PASS  ] 6   All columns classified, no raw PII                                                          ok
+[MANUAL] 7   Business owner compared sample days with the source system or published BTS figures         to be confirmed by a person
+[MANUAL] 7   Metric definitions (on time = less than 15 min late; otp_rate denominator) agreed with Ops  to be confirmed by a person
+[MANUAL] 7   Sign-off recorded with name, date and decision                                              to be confirmed by a person
+
+15 passed, 0 failed, 3 manual.
+Result: automated checks passed; ready for manual review and sign-off

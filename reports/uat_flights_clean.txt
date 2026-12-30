@@ -1,0 +1,20 @@
+UAT for table: flights_clean
+
+[PASS  ] 1   Schema matches the specification                                                                                       16 columns checked
+[PASS  ] 2a  Row count at least 1                                                                                                   570,266 rows
+[PASS  ] 2b  Reconciliation: clean plus quarantine equals raw rows (no row lost)                                                    table 570,266 vs source 570,266 (difference 0)
+[PASS  ] 3   Key is unique and not null (FlightDate, Reporting_Airline, Flight_Number_Reporting_Airline, Origin, Dest, CRSDepTime)  0 duplicate keys, 0 rows with a null key part
+[PASS  ] 4   Nulls in FlightDate at most 0.0%                                                                                       0 nulls (0.00%)
+[PASS  ] 4   Nulls in Reporting_Airline at most 0.0%                                                                                0 nulls (0.00%)
+[PASS  ] 4   Nulls in Origin at most 0.0%                                                                                           0 nulls (0.00%)
+[PASS  ] 4   Nulls in Dest at most 0.0%                                                                                             0 nulls (0.00%)
+[PASS  ] 4   Nulls in Tail_Number at most 1.0%                                                                                      607 nulls (0.11%)
+[PASS  ] 5   Business rule: operated, non-diverted flights have an arrival time                                                     0 rows break the rule
+[PASS  ] 5   Business rule: cancelled flights have no arrival time                                                                  0 rows break the rule
+[PASS  ] 5   Business rule: origin differs from destination                                                                         0 rows break the rule
+[PASS  ] 6   All columns classified, no raw PII                                                                                     ok
+[MANUAL] 7   Data owner confirmed that quarantined rows were reviewed and either fixed or accepted                                  to be confirmed by a person
+[MANUAL] 7   Sign-off recorded with name, date and decision                                                                         to be confirmed by a person
+
+13 passed, 0 failed, 2 manual.
+Result: automated checks passed; ready for manual review and sign-off
