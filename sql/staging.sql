@@ -1,0 +1,51 @@
+-- Silver layer: typed copy of the raw (all text) flights table.
+-- Text is trimmed and empty strings become NULL, so both engines see the same thing.
+-- TRY_CAST returns NULL for values that cannot be read; the completeness rules catch those.
+-- HHMM clock times stay text on purpose: they are codes, and "0005" must keep its zeros.
+
+CREATE OR REPLACE TABLE flights_staged AS
+SELECT
+  row_id,
+  TRY_CAST(NULLIF(TRIM(Year), '') AS INT)                       AS Year,
+  TRY_CAST(NULLIF(TRIM(Month), '') AS INT)                      AS Month,
+  TRY_CAST(NULLIF(TRIM(DayofMonth), '') AS INT)                 AS DayofMonth,
+  TRY_CAST(NULLIF(TRIM(DayOfWeek), '') AS INT)                  AS DayOfWeek,
+  TRY_CAST(NULLIF(TRIM(FlightDate), '') AS DATE)                AS FlightDate,
+  NULLIF(TRIM(Reporting_Airline), '')                           AS Reporting_Airline,
+  NULLIF(TRIM(Tail_Number), '')                                 AS Tail_Number,
+  NULLIF(TRIM(Flight_Number_Reporting_Airline), '')             AS Flight_Number_Reporting_Airline,
+  TRY_CAST(NULLIF(TRIM(OriginAirportID), '') AS INT)            AS OriginAirportID,
+  NULLIF(TRIM(Origin), '')                                      AS Origin,
+  NULLIF(TRIM(OriginCityName), '')                              AS OriginCityName,
+  NULLIF(TRIM(OriginState), '')                                 AS OriginState,
+  TRY_CAST(NULLIF(TRIM(DestAirportID), '') AS INT)              AS DestAirportID,
+  NULLIF(TRIM(Dest), '')                                        AS Dest,
+  NULLIF(TRIM(DestCityName), '')                                AS DestCityName,
+  NULLIF(TRIM(DestState), '')                                   AS DestState,
+  NULLIF(TRIM(CRSDepTime), '')                                  AS CRSDepTime,
+  NULLIF(TRIM(DepTime), '')                                     AS DepTime,
+  TRY_CAST(NULLIF(TRIM(DepDelay), '') AS DOUBLE)                AS DepDelay,
+  TRY_CAST(NULLIF(TRIM(DepDelayMinutes), '') AS DOUBLE)         AS DepDelayMinutes,
+  TRY_CAST(NULLIF(TRIM(DepDel15), '') AS DOUBLE)                AS DepDel15,
+  TRY_CAST(NULLIF(TRIM(TaxiOut), '') AS DOUBLE)                 AS TaxiOut,
+  NULLIF(TRIM(WheelsOff), '')                                   AS WheelsOff,
+  NULLIF(TRIM(WheelsOn), '')                                    AS WheelsOn,
+  TRY_CAST(NULLIF(TRIM(TaxiIn), '') AS DOUBLE)                  AS TaxiIn,
+  NULLIF(TRIM(CRSArrTime), '')                                  AS CRSArrTime,
+  NULLIF(TRIM(ArrTime), '')                                     AS ArrTime,
+  TRY_CAST(NULLIF(TRIM(ArrDelay), '') AS DOUBLE)                AS ArrDelay,
+  TRY_CAST(NULLIF(TRIM(ArrDelayMinutes), '') AS DOUBLE)         AS ArrDelayMinutes,
+  TRY_CAST(NULLIF(TRIM(ArrDel15), '') AS DOUBLE)                AS ArrDel15,
+  TRY_CAST(NULLIF(TRIM(Cancelled), '') AS DOUBLE)               AS Cancelled,
+  NULLIF(TRIM(CancellationCode), '')                            AS CancellationCode,
+  TRY_CAST(NULLIF(TRIM(Diverted), '') AS DOUBLE)                AS Diverted,
+  TRY_CAST(NULLIF(TRIM(CRSElapsedTime), '') AS DOUBLE)          AS CRSElapsedTime,
+  TRY_CAST(NULLIF(TRIM(ActualElapsedTime), '') AS DOUBLE)       AS ActualElapsedTime,
+  TRY_CAST(NULLIF(TRIM(AirTime), '') AS DOUBLE)                 AS AirTime,
+  TRY_CAST(NULLIF(TRIM(Distance), '') AS DOUBLE)                AS Distance,
+  TRY_CAST(NULLIF(TRIM(CarrierDelay), '') AS DOUBLE)            AS CarrierDelay,
+  TRY_CAST(NULLIF(TRIM(WeatherDelay), '') AS DOUBLE)            AS WeatherDelay,
+  TRY_CAST(NULLIF(TRIM(NASDelay), '') AS DOUBLE)                AS NASDelay,
+  TRY_CAST(NULLIF(TRIM(SecurityDelay), '') AS DOUBLE)           AS SecurityDelay,
+  TRY_CAST(NULLIF(TRIM(LateAircraftDelay), '') AS DOUBLE)       AS LateAircraftDelay
+FROM flights_raw;

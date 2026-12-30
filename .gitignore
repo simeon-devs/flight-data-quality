@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw data is never committed (see README for the download commands)
+data/raw/
+
+# Pipeline outputs (DuckDB file, Parquet, synthetic test files)
+data/out/*
+!data/out/.gitkeep
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

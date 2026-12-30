@@ -1,0 +1,201 @@
+# Data quality rules for the BTS on-time performance table.
+#
+# Each rule describes a FAILURE: a row fails when `fail_if` is TRUE.
+# A NULL result counts as "not failed": missing values are the job of the
+# completeness rules, so every other rule only judges values that exist.
+#
+# Fields
+#   id          unique, UPPER_SNAKE_CASE, prefix shows the dimension
+#   dimension   Completeness | Validity | Uniqueness | Consistency | Timeliness
+#   severity    critical: the row goes to quarantine
+#               warning:  the row stays in the clean table, the issue is reported
+#   target      flights (one row per flight, default) or daily (one row per day)
+#   scope       optional SQL filter: only these rows are checked (default: all)
+#   fail_if     SQL condition, written in the subset shared by DuckDB and Databricks SQL
+#
+# {{name}} is replaced by a value from `params` before the SQL runs.
+# Helper columns (origin_known, key_seq, ...) are built in sql/enriched.sql.
+
+params:
+  period_start: "2026-09-01"
+  period_end: "2026-09-30"
+  hhmm_pattern: "^(([01][0-9]|2[0-3])[0-5][0-9]|2400)$"
+  min_delay_minutes: -120
+  max_delay_minutes: 1440
+  min_daily_volume_ratio: 0.8
+
+rules:
+  # ---------------- Completeness ----------------
+  - id: COM_REQUIRED_FIELDS
+    dimension: Completeness
+    severity: critical
+    description: Core flight fields are present (date, airline, flight number, airports, schedule, status flags, distance). A value that cannot be read as its type also counts as missing.
+    fail_if: >-
+      FlightDate IS NULL OR Reporting_Airline IS NULL
+      OR Flight_Number_Reporting_Airline IS NULL
+      OR Origin IS NULL OR Dest IS NULL
+      OR OriginAirportID IS NULL OR DestAirportID IS NULL
+      OR CRSDepTime IS NULL OR CRSArrTime IS NULL
+      OR Cancelled IS NULL OR Diverted IS NULL OR Distance IS NULL
+
+  - id: COM_ACTUAL_TIMES
+    dimension: Completeness
+    severity: critical
+    description: Operated flights have an actual departure; operated flights that were not diverted also have an actual arrival. Cancelled flights are out of scope because they legitimately have no actual times.
+    scope: Cancelled = 0
+    fail_if: >-
+      DepTime IS NULL OR DepDelay IS NULL
+      OR (Diverted = 0 AND (ArrTime IS NULL OR ArrDelay IS NULL))
+
+  - id: COM_TAIL_NUMBER
+    dimension: Completeness
+    severity: warning
+    description: Operated flights have an aircraft tail number. Cancelled flights may not have an aircraft assigned.
+    scope: Cancelled = 0
+    fail_if: Tail_Number IS NULL
+
+  - id: COM_DELAY_CAUSES
+    dimension: Completeness
+    severity: warning
+    description: Flights that arrived 15+ minutes late report all five delay cause fields.
+    scope: ArrDel15 = 1 AND Cancelled = 0 AND Diverted = 0
+    fail_if: >-
+      CarrierDelay IS NULL OR WeatherDelay IS NULL OR NASDelay IS NULL
+      OR SecurityDelay IS NULL OR LateAircraftDelay IS NULL
+
+  # ---------------- Validity ----------------
+  - id: VAL_ORIGIN_AIRPORT
+    dimension: Validity
+    severity: critical
+    description: Origin is a known IATA airport code (OpenFlights list plus the reviewed override list).
+    scope: Origin IS NOT NULL
+    fail_if: NOT origin_known
+
+  - id: VAL_DEST_AIRPORT
+    dimension: Validity
+    severity: critical
+    description: Destination is a known IATA airport code (OpenFlights list plus the reviewed override list).
+    scope: Dest IS NOT NULL
+    fail_if: NOT dest_known
+
+  - id: VAL_AIRPORT_MANUAL_REF
+    dimension: Validity
+    severity: warning
+    description: Origin or destination is only known through the manual override list (config/airport_overrides.csv), not the OpenFlights reference. Kept, but tracked until the reference source is updated.
+    fail_if: origin_manual_ref OR dest_manual_ref
+
+  - id: VAL_TIME_HHMM
+    dimension: Validity
+    severity: critical
+    description: Clock times are valid HHMM values from 0000 to 2359; BTS uses 2400 for midnight, which is accepted.
+    fail_if: >-
+      NOT regexp_like(CRSDepTime, '{{hhmm_pattern}}')
+      OR NOT regexp_like(DepTime, '{{hhmm_pattern}}')
+      OR NOT regexp_like(CRSArrTime, '{{hhmm_pattern}}')
+      OR NOT regexp_like(ArrTime, '{{hhmm_pattern}}')
+      OR NOT regexp_like(WheelsOff, '{{hhmm_pattern}}')
+      OR NOT regexp_like(WheelsOn, '{{hhmm_pattern}}')
+
+  - id: VAL_BINARY_FLAGS
+    dimension: Validity
+    severity: critical
+    description: Cancelled and Diverted are 0 or 1.
+    fail_if: Cancelled NOT IN (0, 1) OR Diverted NOT IN (0, 1)
+
+  - id: VAL_CANCELLATION_CODE
+    dimension: Validity
+    severity: warning
+    description: Cancelled flights have a cancellation reason A (carrier), B (weather), C (national air system) or D (security).
+    scope: Cancelled = 1
+    fail_if: CancellationCode IS NULL OR CancellationCode NOT IN ('A', 'B', 'C', 'D')
+
+  - id: VAL_DISTANCE_POSITIVE
+    dimension: Validity
+    severity: critical
+    description: Flight distance is greater than zero.
+    fail_if: Distance <= 0
+
+  - id: VAL_DELAY_RANGE
+    dimension: Validity
+    severity: warning
+    description: Departure and arrival delays are within a plausible range ({{min_delay_minutes}} to {{max_delay_minutes}} minutes). Longer delays can be real, so they are flagged for review, not removed.
+    fail_if: >-
+      DepDelay < {{min_delay_minutes}} OR DepDelay > {{max_delay_minutes}}
+      OR ArrDelay < {{min_delay_minutes}} OR ArrDelay > {{max_delay_minutes}}
+
+  # ---------------- Uniqueness ----------------
+  - id: UNI_FLIGHT_KEY
+    dimension: Uniqueness
+    severity: critical
+    description: One row per flight key (date, airline, flight number, origin, destination, scheduled departure). The first copy is kept; extra copies are quarantined.
+    fail_if: key_seq > 1
+
+  # ---------------- Consistency ----------------
+  - id: CON_CANCELLED_NO_ARRIVAL
+    dimension: Consistency
+    severity: critical
+    description: Cancelled flights have no arrival time or arrival delay. (Departure and wheels times are allowed, because a flight can leave the gate or even take off and return before it is cancelled.)
+    scope: Cancelled = 1
+    fail_if: >-
+      ArrTime IS NOT NULL OR ArrDelay IS NOT NULL
+      OR ArrDelayMinutes IS NOT NULL OR ArrDel15 IS NOT NULL
+
+  - id: CON_DEP_DELAY_FLAG
+    dimension: Consistency
+    severity: critical
+    description: DepDel15 is 1 exactly when DepDelay is 15 minutes or more.
+    scope: DepDelay IS NOT NULL
+    fail_if: DepDel15 IS NULL OR DepDel15 <> CASE WHEN DepDelay >= 15 THEN 1 ELSE 0 END
+
+  - id: CON_ARR_DELAY_FLAG
+    dimension: Consistency
+    severity: critical
+    description: ArrDel15 is 1 exactly when ArrDelay is 15 minutes or more. On-time performance is built on this flag.
+    scope: ArrDelay IS NOT NULL
+    fail_if: ArrDel15 IS NULL OR ArrDel15 <> CASE WHEN ArrDelay >= 15 THEN 1 ELSE 0 END
+
+  - id: CON_DELAY_CAUSE_SUM
+    dimension: Consistency
+    severity: warning
+    description: When delay causes are reported, the five cause minutes add up to ArrDelayMinutes.
+    scope: >-
+      CarrierDelay IS NOT NULL AND WeatherDelay IS NOT NULL AND NASDelay IS NOT NULL
+      AND SecurityDelay IS NOT NULL AND LateAircraftDelay IS NOT NULL
+      AND ArrDelayMinutes IS NOT NULL
+    fail_if: >-
+      ABS(CarrierDelay + WeatherDelay + NASDelay + SecurityDelay + LateAircraftDelay
+          - ArrDelayMinutes) > 0.5
+
+  - id: CON_ORIGIN_NOT_DEST
+    dimension: Consistency
+    severity: critical
+    description: Origin and destination are different airports.
+    fail_if: Origin = Dest
+
+  - id: CON_DATE_PARTS
+    dimension: Consistency
+    severity: critical
+    description: Year, Month and DayofMonth match FlightDate.
+    fail_if: >-
+      Year <> year(FlightDate) OR Month <> month(FlightDate)
+      OR DayofMonth <> day(FlightDate)
+
+  - id: CON_AIRPORT_ID_CODE
+    dimension: Consistency
+    severity: warning
+    description: Each DOT airport ID maps to one airport code. A row is flagged when its code differs from the usual (most common) code for its airport ID in this load, for origin or destination.
+    fail_if: origin_id_conflict OR dest_id_conflict
+
+  # ---------------- Timeliness and volume ----------------
+  - id: TIM_DATE_IN_PERIOD
+    dimension: Timeliness
+    severity: critical
+    description: FlightDate falls inside the expected reporting period ({{period_start}} to {{period_end}}).
+    fail_if: FlightDate < DATE '{{period_start}}' OR FlightDate > DATE '{{period_end}}'
+
+  - id: VOL_DAILY_COUNT
+    dimension: Timeliness
+    severity: critical
+    target: daily
+    description: Every day of the period has at least {{min_daily_volume_ratio}} x the median flight count of the same weekday. A low day usually means a partial load. Days are flagged; rows are not quarantined.
+    fail_if: flights < {{min_daily_volume_ratio}} * weekday_median_flights

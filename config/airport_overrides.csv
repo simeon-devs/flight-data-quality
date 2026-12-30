@@ -1,0 +1,5 @@
+iata,name,city,country,dot_airport_id,reason
+DJT,West Palm Beach airport (BTS code DJT),West Palm Beach,United States,14027,BTS reports DOT airport ID 14027 (West Palm Beach) as DJT; OpenFlights still lists this airport as PBI
+XWA,Williston Basin International Airport,Williston,United States,16869,Newer airport that replaced Sloulin Field (ISN); OpenFlights only lists ISN
+EAR,Kearney Regional Airport,Kearney,United States,11468,Valid US airport missing from the OpenFlights list
+HEZ,Natchez-Adams County Airport,Natchez,United States,12106,Valid US airport missing from the OpenFlights list
