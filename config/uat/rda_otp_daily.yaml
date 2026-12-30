@@ -1,0 +1,51 @@
+# UAT spec for a new reporting table (RDA) delivered for the Ops on-time dashboard.
+# Run: python -I src/run_uat.py --db data/out/flight_dq.duckdb --spec config/uat/rda_otp_daily.yaml
+
+table: rda_otp_daily
+description: Daily on-time performance per airline, built from flights_clean.
+
+schema:
+  flight_date: date
+  airline: string
+  scheduled_flights: integer
+  cancelled_flights: integer
+  diverted_flights: integer
+  on_time_arrivals: integer
+  otp_rate: decimal
+  avg_arr_delay_minutes: decimal
+allow_extra_columns: false
+
+min_rows: 1
+reconciliation:
+  - name: scheduled flights add up to the rows in flights_clean
+    target_sql: SELECT SUM(scheduled_flights) FROM rda_otp_daily
+    source_sql: SELECT COUNT(*) FROM flights_clean
+  - name: cancelled flights add up to the cancelled rows in flights_clean
+    target_sql: SELECT SUM(cancelled_flights) FROM rda_otp_daily
+    source_sql: SELECT COUNT(*) FROM flights_clean WHERE Cancelled = 1
+
+key: [flight_date, airline]
+
+null_thresholds:
+  flight_date: 0
+  airline: 0
+  scheduled_flights: 0
+  otp_rate: 0
+  avg_arr_delay_minutes: 0.01
+
+business_rules:
+  - name: cancelled plus diverted never exceed scheduled flights
+    fail_if: cancelled_flights + diverted_flights > scheduled_flights
+  - name: on-time arrivals never exceed completed flights
+    fail_if: on_time_arrivals > scheduled_flights - cancelled_flights - diverted_flights
+  - name: otp_rate is between 0 and 1
+    fail_if: otp_rate < 0 OR otp_rate > 1
+  - name: dates fall inside the reporting period
+    fail_if: flight_date < DATE '2026-09-01' OR flight_date > DATE '2026-09-30'
+
+pii_check: true
+
+manual:
+  - Business owner compared sample days with the source system or published BTS figures
+  - Metric definitions (on time = less than 15 min late; otp_rate denominator) agreed with Ops
+  - Sign-off recorded with name, date and decision

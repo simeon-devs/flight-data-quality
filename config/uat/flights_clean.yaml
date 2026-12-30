@@ -1,0 +1,53 @@
+# UAT spec for the cleaned flights table.
+# Run: python -I src/run_uat.py --db data/out/flight_dq.duckdb --spec config/uat/flights_clean.yaml
+
+table: flights_clean
+description: Flights that passed every critical data quality rule.
+
+schema:
+  row_id: integer
+  FlightDate: date
+  Reporting_Airline: string
+  Flight_Number_Reporting_Airline: string
+  Origin: string
+  Dest: string
+  CRSDepTime: string
+  DepTime: string
+  ArrTime: string
+  DepDelay: decimal
+  ArrDelay: decimal
+  ArrDel15: decimal
+  Cancelled: decimal
+  Diverted: decimal
+  Distance: decimal
+  dq_warnings: string
+allow_extra_columns: true
+
+min_rows: 1
+reconciliation:
+  - name: clean plus quarantine equals raw rows (no row lost)
+    target_sql: SELECT (SELECT COUNT(*) FROM flights_clean) + (SELECT COUNT(*) FROM flights_quarantine)
+    source_sql: SELECT COUNT(*) FROM flights_raw
+
+key: [FlightDate, Reporting_Airline, Flight_Number_Reporting_Airline, Origin, Dest, CRSDepTime]
+
+null_thresholds:
+  FlightDate: 0
+  Reporting_Airline: 0
+  Origin: 0
+  Dest: 0
+  Tail_Number: 0.01
+
+business_rules:
+  - name: operated, non-diverted flights have an arrival time
+    fail_if: Cancelled = 0 AND Diverted = 0 AND ArrTime IS NULL
+  - name: cancelled flights have no arrival time
+    fail_if: Cancelled = 1 AND ArrTime IS NOT NULL
+  - name: origin differs from destination
+    fail_if: Origin = Dest
+
+pii_check: true
+
+manual:
+  - Data owner confirmed that quarantined rows were reviewed and either fixed or accepted
+  - Sign-off recorded with name, date and decision
