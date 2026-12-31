@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "dimensions",
+  "position": {
+    "x": 840,
+    "y": 214,
+    "z": 6000,
+    "height": 235,
+    "width": 420,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dq_dimension_scores"
+                    }
+                  },
+                  "Property": "dimension"
+                }
+              },
+              "queryRef": "dq_dimension_scores.dimension",
+              "nativeQueryRef": "dimension",
+              "displayName": "Dimension"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dq_dimension_scores"
+                    }
+                  },
+                  "Property": "rules"
+                }
+              },
+              "queryRef": "dq_dimension_scores.rules",
+              "nativeQueryRef": "rules",
+              "displayName": "Rules"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dq_dimension_scores"
+                    }
+                  },
+                  "Property": "rows_failed"
+                }
+              },
+              "queryRef": "dq_dimension_scores.rows_failed",
+              "nativeQueryRef": "rows_failed",
+              "displayName": "Rows failed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dq_dimension_scores"
+                    }
+                  },
+                  "Property": "score"
+                }
+              },
+              "queryRef": "dq_dimension_scores.score",
+              "nativeQueryRef": "score",
+              "displayName": "Score"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Score by dimension'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

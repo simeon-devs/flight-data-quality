@@ -92,6 +92,16 @@ These faults are synthetic and labelled as such.
 **PII** ([`reports/pii_check.md`](reports/pii_check.md)): all checks pass on the synthetic
 manifest (1,184 fake passengers on 60 real flights).
 
+## Power BI report
+
+[`powerbi/`](powerbi/) holds a three page Power BI report on the pipeline outputs: on-time
+performance, data quality, and a reconciliation page that proves the report matches the SQL
+(82.72% on 30 Sep in both). It is saved as a Power BI project, so the star schema model,
+the DAX measures, a row-level security role and every visual are text files in Git.
+Details and how to open it: [`powerbi/README.md`](powerbi/README.md).
+
+![On-time performance page](powerbi/screenshots/1-on-time-performance.png)
+
 ## How it works
 
 ```
@@ -192,6 +202,7 @@ src/
   run_pii.py                 synthetic manifest, masked view, PII checks
   run_uat.py                 UAT runner
 notebooks/                   Databricks notebooks 01 to 04
+powerbi/                     Power BI project: semantic model (TMDL) and report pages
 tests/                       pytest on small in-memory fixtures
 docs/UAT_CHECKLIST.md        checklist for accepting a new table from IT
 reports/                     generated reports (committed)

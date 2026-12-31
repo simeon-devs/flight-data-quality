@@ -1,0 +1,128 @@
+/// Fact table. One row per airline per day, built from US BTS flight records for September 2026.
+table rda_otp_daily
+	lineageTag: 85fdeb5c-97ce-4e57-9d4f-cb55d02c2120
+
+	/// Flights the airline planned to fly.
+	measure 'Scheduled Flights' = SUM ( rda_otp_daily[scheduled_flights] )
+		formatString: #,0
+		displayFolder: 1 Counts
+		lineageTag: e466c50a-a9da-4556-a60e-56a6d0a266e7
+
+	/// Flights that arrived within 15 minutes of schedule.
+	measure 'On-time Arrivals' = SUM ( rda_otp_daily[on_time_arrivals] )
+		formatString: #,0
+		displayFolder: 1 Counts
+		lineageTag: 036df9e7-eeda-4313-966b-21f4b483d7ec
+
+	measure 'Cancelled Flights' = SUM ( rda_otp_daily[cancelled_flights] )
+		formatString: #,0
+		displayFolder: 1 Counts
+		lineageTag: d6400b1d-1fb4-4611-84fa-5b8de7eee81d
+
+	measure 'Diverted Flights' = SUM ( rda_otp_daily[diverted_flights] )
+		formatString: #,0
+		displayFolder: 1 Counts
+		lineageTag: d7459315-9172-4459-91bb-9642812bfe94
+
+	/// The agreed KPI definition: on-time arrivals divided by scheduled flights.
+	measure 'OTP %' = DIVIDE ( [On-time Arrivals], [Scheduled Flights] )
+		formatString: 0.00%
+		displayFolder: 2 KPIs
+		lineageTag: 4670e7cb-3916-4758-8c63-64b9987de6ab
+
+	measure 'Cancelled %' = DIVIDE ( [Cancelled Flights], [Scheduled Flights] )
+		formatString: 0.00%
+		displayFolder: 2 KPIs
+		lineageTag: 619dc79d-9336-4960-a1fb-977906f82736
+
+	/// CALCULATE changes the filter context: always Delta, whatever airline is selected.
+	measure 'OTP % Delta' = CALCULATE ( [OTP %], Airline[airline] = "DL" )
+		formatString: 0.00%
+		displayFolder: 2 KPIs
+		lineageTag: 6da40236-232d-4a21-9954-f8010f14b28f
+
+	/// Wrong on purpose. Same name idea, other denominator: leaves out cancelled and diverted flights. Shows 83.15% on 30 Sep instead of 82.72%.
+	measure 'OTP % (completed flights)' = DIVIDE ( [On-time Arrivals], [Scheduled Flights] - [Cancelled Flights] - [Diverted Flights] )
+		formatString: 0.00%
+		displayFolder: 3 Reconciliation
+		lineageTag: 57155e3f-4a9e-4266-aea0-a95713da5467
+
+	/// The gap between the wrong definition and the agreed one.
+	measure 'OTP gap' = [OTP % (completed flights)] - [OTP %]
+		formatString: 0.00%
+		displayFolder: 3 Reconciliation
+		lineageTag: 52e19a61-d44b-4a91-9e7e-a05f17a247d0
+
+	/// Wrong on purpose. Averaging daily rates gives a small airline the same weight as a big one. Always divide the sums.
+	measure 'OTP % (average of daily rates)' = AVERAGE ( rda_otp_daily[otp_rate] )
+		formatString: 0.00%
+		displayFolder: 3 Reconciliation
+		lineageTag: 1f7b5532-9e53-4953-af7b-65499b4e244b
+
+	column flight_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: de4b3bf1-98f1-4078-bd8e-e657afdf5dda
+		summarizeBy: none
+		sourceColumn: flight_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column airline
+		dataType: string
+		lineageTag: 6807f671-fab5-48d3-9426-c7c79a32c8e2
+		summarizeBy: none
+		sourceColumn: airline
+
+	column scheduled_flights
+		dataType: int64
+		formatString: #,0
+		lineageTag: 10629d27-01e4-4ddd-ad1f-2ad0b1adca62
+		summarizeBy: sum
+		sourceColumn: scheduled_flights
+
+	column cancelled_flights
+		dataType: int64
+		formatString: #,0
+		lineageTag: ba8dc588-8471-4a30-9411-e7bc9176aa2b
+		summarizeBy: sum
+		sourceColumn: cancelled_flights
+
+	column diverted_flights
+		dataType: int64
+		formatString: #,0
+		lineageTag: 25748214-6071-47bc-9c76-082254775672
+		summarizeBy: sum
+		sourceColumn: diverted_flights
+
+	column on_time_arrivals
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3857f23b-8395-4573-8a6a-e5586258fc06
+		summarizeBy: sum
+		sourceColumn: on_time_arrivals
+
+	column otp_rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: fdbe9a42-f9ca-4134-923c-a026d303fbc2
+		summarizeBy: none
+		sourceColumn: otp_rate
+
+	column avg_arr_delay_minutes
+		dataType: double
+		formatString: 0.0
+		lineageTag: 989d1f5a-e89c-4fff-a5b2-bb9fda1b4e92
+		summarizeBy: none
+		sourceColumn: avg_arr_delay_minutes
+
+	partition rda_otp_daily = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "rda_otp_daily.parquet")),
+				    Kept = Table.SelectColumns(Source, {"flight_date", "airline", "scheduled_flights", "cancelled_flights", "diverted_flights", "on_time_arrivals", "otp_rate", "avg_arr_delay_minutes"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"flight_date", type date}, {"airline", type text}, {"scheduled_flights", Int64.Type}, {"cancelled_flights", Int64.Type}, {"diverted_flights", Int64.Type}, {"on_time_arrivals", Int64.Type}, {"otp_rate", type number}, {"avg_arr_delay_minutes", type number}})
+				in
+				    Typed
+

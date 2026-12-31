@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "avgCard",
+  "position": {
+    "x": 335,
+    "y": 88,
+    "z": 2000,
+    "height": 110,
+    "width": 295,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "OTP % (average of daily rates)"
+                }
+              },
+              "queryRef": "rda_otp_daily.OTP % (average of daily rates)",
+              "nativeQueryRef": "OTP % (average of daily rates)",
+              "displayName": "Average of daily rates (wrong)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

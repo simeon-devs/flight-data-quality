@@ -1,0 +1,51 @@
+/// Dimension. One row per day, built from the first and last flight dates in the data.
+table Date
+	lineageTag: 02e57bdc-cc27-4233-9117-44d4ba03d4a6
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 8b2e6afd-846f-4dec-ad93-04c909cb92bc
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Weekday
+		dataType: string
+		lineageTag: b9fba7e2-b5c6-499b-bf62-b27aeb6e25c7
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday number'
+
+	column 'Weekday number'
+		dataType: int64
+		isHidden
+		lineageTag: bfc84bc4-8a66-4127-9a2b-ff0aa00cda0a
+		summarizeBy: none
+		sourceColumn: Weekday number
+
+	column Week
+		dataType: int64
+		lineageTag: 17e43771-a71f-44dd-95b4-6e43fb08d5b9
+		summarizeBy: none
+		sourceColumn: Week
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "rda_otp_daily.parquet")),
+				    First = List.Min(Source[flight_date]),
+				    Last = List.Max(Source[flight_date]),
+				    Dates = List.Dates(First, Duration.Days(Last - First) + 1, #duration(1, 0, 0, 0)),
+				    Base = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(Base, {{"Date", type date}}),
+				    Weekday = Table.AddColumn(Typed, "Weekday", each Date.ToText([Date], "ddd"), type text),
+				    WeekdayNumber = Table.AddColumn(Weekday, "Weekday number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    Week = Table.AddColumn(WeekdayNumber, "Week", each Date.WeekOfYear([Date], Day.Monday), Int64.Type)
+				in
+				    Week
+

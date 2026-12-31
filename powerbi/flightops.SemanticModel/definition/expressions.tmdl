@@ -1,0 +1,6 @@
+/// Folder that holds the parquet files exported by the flight data quality pipeline.
+expression DataFolder = "C:\FlightData\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1ad64bf1-593a-4153-830b-534745745d90
+
+	annotation PBI_ResultType = Text
+

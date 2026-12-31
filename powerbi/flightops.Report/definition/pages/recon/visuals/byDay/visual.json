@@ -1,0 +1,182 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "byDay",
+  "position": {
+    "x": 20,
+    "y": 214,
+    "z": 5000,
+    "height": 490,
+    "width": 820,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Date"
+                }
+              },
+              "queryRef": "Date.Date",
+              "nativeQueryRef": "Date",
+              "displayName": "Date"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "Scheduled Flights"
+                }
+              },
+              "queryRef": "rda_otp_daily.Scheduled Flights",
+              "nativeQueryRef": "Scheduled Flights",
+              "displayName": "Scheduled"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "Cancelled Flights"
+                }
+              },
+              "queryRef": "rda_otp_daily.Cancelled Flights",
+              "nativeQueryRef": "Cancelled Flights",
+              "displayName": "Cancelled"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "On-time Arrivals"
+                }
+              },
+              "queryRef": "rda_otp_daily.On-time Arrivals",
+              "nativeQueryRef": "On-time Arrivals",
+              "displayName": "On time"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "OTP %"
+                }
+              },
+              "queryRef": "rda_otp_daily.OTP %",
+              "nativeQueryRef": "OTP %",
+              "displayName": "On-time rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "OTP % (completed flights)"
+                }
+              },
+              "queryRef": "rda_otp_daily.OTP % (completed flights)",
+              "nativeQueryRef": "OTP % (completed flights)",
+              "displayName": "Completed only"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "OTP gap"
+                }
+              },
+              "queryRef": "rda_otp_daily.OTP gap",
+              "nativeQueryRef": "OTP gap",
+              "displayName": "Gap"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Date"
+                  }
+                },
+                "Property": "Date"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Day by day, newest first'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

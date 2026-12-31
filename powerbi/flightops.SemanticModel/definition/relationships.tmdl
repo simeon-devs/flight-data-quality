@@ -1,0 +1,12 @@
+relationship otp_date
+	fromColumn: rda_otp_daily.flight_date
+	toColumn: Date.Date
+
+relationship otp_airline
+	fromColumn: rda_otp_daily.airline
+	toColumn: Airline.airline
+
+relationship trend_date
+	fromColumn: dq_daily_trend.flight_date
+	toColumn: Date.Date
+

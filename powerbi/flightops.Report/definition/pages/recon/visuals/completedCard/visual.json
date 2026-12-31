@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "completedCard",
+  "position": {
+    "x": 650,
+    "y": 88,
+    "z": 3000,
+    "height": 110,
+    "width": 295,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rda_otp_daily"
+                    }
+                  },
+                  "Property": "OTP % (completed flights)"
+                }
+              },
+              "queryRef": "rda_otp_daily.OTP % (completed flights)",
+              "nativeQueryRef": "OTP % (completed flights)",
+              "displayName": "Completed flights only (wrong)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

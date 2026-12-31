@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 50,
+            "y": 234.11884566693487
+          },
+          "nodeIndex": "Airline",
+          "nodeLineageTag": "9cdd0df3-29a1-4525-b7e2-923568ae8a6a",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.41040181545554,
+            "y": 56.378697769138171
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "70e1c905-e29b-4445-8389-2fa1a54f56f2",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 902.62216291713673,
+            "y": -50
+          },
+          "nodeIndex": "dq_daily_trend",
+          "nodeLineageTag": "a52ecc15-c919-42a4-8fbb-fead172f8f26",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.6221629171368,
+            "y": 86.943343789315264
+          },
+          "nodeIndex": "dq_dimension_scores",
+          "nodeLineageTag": "2ca5e10c-c1f2-469d-a58a-5d5043516ba4",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.6221629171368,
+            "y": 60.943343789315264
+          },
+          "nodeIndex": "dq_scorecard",
+          "nodeLineageTag": "1e13acaa-ffe4-452b-85e4-58a46c67a8f8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20225510460887,
+            "y": 71.886687578630585
+          },
+          "nodeIndex": "rda_otp_daily",
+          "nodeLineageTag": "47143afc-dc7f-45f6-9f72-4b886c3dedbd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

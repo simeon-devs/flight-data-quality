@@ -1,0 +1,55 @@
+/// One row per quality dimension, plus an Overall row.
+table dq_dimension_scores
+	lineageTag: 51fe10a6-de49-4851-858f-6250796e285f
+
+	/// Overall score across all rules: the Overall row only, whatever dimension is selected.
+	measure 'Quality score' = CALCULATE ( MAX ( dq_dimension_scores[score] ), dq_dimension_scores[dimension] = "Overall" )
+		formatString: 0.00%
+		lineageTag: b795fc61-3032-415b-bf66-96ed9f2269ea
+
+	/// Score per dimension. Put dimension on the axis and filter out Overall.
+	measure 'Dimension score' = AVERAGE ( dq_dimension_scores[score] )
+		formatString: 0.00%
+		lineageTag: 5c47b470-ef6d-4098-90ae-31f635211d7c
+
+	column dimension
+		dataType: string
+		lineageTag: 2a7cb478-cb3d-430a-b64a-20433a3ffdfc
+		summarizeBy: none
+		sourceColumn: dimension
+
+	column rules
+		dataType: int64
+		lineageTag: a27b0299-0a1c-4ecd-bffa-932dbd041cf6
+		summarizeBy: sum
+		sourceColumn: rules
+
+	column rules_failing
+		dataType: int64
+		lineageTag: 522b05d6-c976-4479-910c-4f606c7229cc
+		summarizeBy: sum
+		sourceColumn: rules_failing
+
+	column rows_failed
+		dataType: int64
+		formatString: #,0
+		lineageTag: 03d55cc1-a776-4bd0-ba07-5a0319a802c6
+		summarizeBy: sum
+		sourceColumn: rows_failed
+
+	column score
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 0e563b99-dcaa-4b34-ad67-473f91bce261
+		summarizeBy: none
+		sourceColumn: score
+
+	partition dq_dimension_scores = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dq_dimension_scores.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"dimension", type text}, {"rules", Int64.Type}, {"rules_failing", Int64.Type}, {"rows_failed", Int64.Type}, {"score", type number}})
+				in
+				    Typed
+

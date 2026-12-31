@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "flightops"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b14e73a2-7ec1-43d4-8dfe-421772ac5c60"
+  }
+}

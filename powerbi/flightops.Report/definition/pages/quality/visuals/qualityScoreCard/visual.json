@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "qualityScoreCard",
+  "position": {
+    "x": 20,
+    "y": 88,
+    "z": 1000,
+    "height": 110,
+    "width": 295,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dq_dimension_scores"
+                    }
+                  },
+                  "Property": "Quality score"
+                }
+              },
+              "queryRef": "dq_dimension_scores.Quality score",
+              "nativeQueryRef": "Quality score",
+              "displayName": "Quality score"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

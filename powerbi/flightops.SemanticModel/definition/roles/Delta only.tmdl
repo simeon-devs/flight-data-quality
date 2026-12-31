@@ -1,0 +1,8 @@
+/// Row-level security demo: members of this role see Delta's flights only.
+role 'Delta only'
+	modelPermission: read
+
+	tablePermission Airline = [airline] = "DL"
+
+	annotation PBI_Id = a2cfa1d200394d29b3a89d61ed7cb627
+

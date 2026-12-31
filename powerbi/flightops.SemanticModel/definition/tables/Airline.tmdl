@@ -1,0 +1,30 @@
+/// Dimension. One row per airline code, with the airline name.
+table Airline
+	lineageTag: 0cbc7662-5f5b-461a-8723-8e0bd6c758c1
+
+	column airline
+		dataType: string
+		isKey
+		lineageTag: 5cf5b449-2b50-459f-a5ff-a5ab8bdd97f9
+		summarizeBy: none
+		sourceColumn: airline
+
+	column airline_name
+		dataType: string
+		lineageTag: b45ba5d1-0155-4912-a460-d37848384a00
+		summarizeBy: none
+		sourceColumn: airline_name
+
+	partition Airline = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "rda_otp_daily.parquet")),
+				    Codes = Table.Distinct(Table.SelectColumns(Source, {"airline"})),
+				    Names = [#"AA" = "American", #"AS" = "Alaska", #"B6" = "JetBlue", #"DL" = "Delta", #"F9" = "Frontier", #"G4" = "Allegiant", #"MQ" = "Envoy", #"OH" = "PSA", #"OO" = "SkyWest", #"UA" = "United", #"WN" = "Southwest", #"YX" = "Republic"],
+				    Named = Table.AddColumn(Codes, "airline_name", each Record.FieldOrDefault(Names, [airline], [airline]), type text),
+				    Typed = Table.TransformColumnTypes(Named, {{"airline", type text}}),
+				    Sorted = Table.Sort(Typed, {{"airline", Order.Ascending}})
+				in
+				    Sorted
+

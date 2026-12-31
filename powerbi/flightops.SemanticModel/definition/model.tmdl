@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AE
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+annotation PBI_QueryOrder = ["rda_otp_daily","Date","Airline","dq_scorecard","dq_daily_trend","dq_dimension_scores","DataFolder"]
+
+ref table rda_otp_daily
+ref table Date
+ref table Airline
+ref table dq_scorecard
+ref table dq_daily_trend
+ref table dq_dimension_scores
+
+ref role 'Delta only'
+
+ref cultureInfo en-US
+

@@ -1,0 +1,81 @@
+/// One row per data quality rule, from the latest pipeline run.
+table dq_scorecard
+	lineageTag: e39ccb93-add4-4f20-8d9b-bdd5da84be5a
+
+	measure Rules = COUNTROWS ( dq_scorecard )
+		formatString: #,0
+		lineageTag: e4d86cdd-bbf1-4965-8122-4b241f5a0e61
+
+	measure 'Rules passing' = CALCULATE ( COUNTROWS ( dq_scorecard ), dq_scorecard[status] = "PASS" )
+		formatString: #,0
+		lineageTag: b22035e2-7ede-442e-abb8-895458c36788
+
+	measure 'Rules failing' = CALCULATE ( COUNTROWS ( dq_scorecard ), dq_scorecard[status] <> "PASS" )
+		formatString: #,0
+		lineageTag: 81ff3609-48cb-4073-a7f0-2344913f10fc
+
+	measure 'Rows failed' = SUM ( dq_scorecard[rows_failed] )
+		formatString: #,0
+		lineageTag: d1700b0e-90c1-4cf0-95bf-1cf2a733e035
+
+	column rule_id
+		dataType: string
+		lineageTag: 66be9882-dd41-4814-90bb-2568e1a0a739
+		summarizeBy: none
+		sourceColumn: rule_id
+
+	column dimension
+		dataType: string
+		lineageTag: 8ad11a89-e0a3-4be2-b07e-9c38364dab00
+		summarizeBy: none
+		sourceColumn: dimension
+
+	column severity
+		dataType: string
+		lineageTag: 9c7acf42-96cc-48dc-afaa-fe1cd8aa7b56
+		summarizeBy: none
+		sourceColumn: severity
+
+	column description
+		dataType: string
+		lineageTag: 642c9042-b138-432a-bd6a-036ee79a6773
+		summarizeBy: none
+		sourceColumn: description
+
+	column rows_checked
+		dataType: int64
+		formatString: #,0
+		lineageTag: f2b83fc3-6424-49f8-a319-a6b30dc32bb8
+		summarizeBy: sum
+		sourceColumn: rows_checked
+
+	column rows_failed
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0ba9fb98-526e-4182-844f-4158345e79e2
+		summarizeBy: sum
+		sourceColumn: rows_failed
+
+	column pass_rate
+		dataType: double
+		formatString: 0.000%
+		lineageTag: 53921503-58bf-4d9b-831d-06b9e5f5e0e4
+		summarizeBy: none
+		sourceColumn: pass_rate
+
+	column status
+		dataType: string
+		lineageTag: 70e7a4ed-e9a0-4ad2-8805-5641fa065b00
+		summarizeBy: none
+		sourceColumn: status
+
+	partition dq_scorecard = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dq_scorecard.parquet")),
+				    Kept = Table.SelectColumns(Source, {"rule_id", "dimension", "severity", "description", "rows_checked", "rows_failed", "pass_rate", "status"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"rule_id", type text}, {"dimension", type text}, {"severity", type text}, {"description", type text}, {"rows_checked", Int64.Type}, {"rows_failed", Int64.Type}, {"pass_rate", type number}, {"status", type text}})
+				in
+				    Typed
+
