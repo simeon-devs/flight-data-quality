@@ -1,0 +1,63 @@
+# Report catalogue: the dashboards Ops Analytics owns, what feeds them and what "healthy" means.
+# src/run_monitor.py checks every report here each morning.
+#
+# Fields
+#   id          unique, UPPER_SNAKE_CASE
+#   name        the report name users see in Power BI
+#   owner       the business person who answers for the numbers
+#   audience    who reads it
+#   critical    true: any failed check makes the report RED (executive or safety use)
+#               false: a failed check makes it AMBER
+#   refresh_by  time the scheduled refresh must finish (HH:MM, local time)
+#   sources     tables the report reads
+#   freshness   table and date column to check, and how many days old the newest date may be
+#   kpis        numbers shown on the report, each recomputed from the trusted tables:
+#                 name        lower_snake_case
+#                 source_sql  a query returning one number, using a different path from the report
+#                 tolerance   allowed relative difference (0.001 = 0.1%, 0 = exact)
+
+reports:
+  - id: OPS_OTP_DAILY
+    name: Daily on-time performance
+    owner: Head of Network Operations Control
+    audience: Executive team, daily operations meeting
+    critical: true
+    refresh_by: "06:00"
+    sources: [rda_otp_daily]
+    freshness: {table: rda_otp_daily, date_column: flight_date, max_lag_days: 1}
+    kpis:
+      - name: network_otp_latest_day
+        source_sql: >-
+          SELECT SUM(CASE WHEN Cancelled = 0 AND Diverted = 0 AND ArrDel15 = 0 THEN 1 ELSE 0 END) * 1.0
+                 / COUNT(*)
+          FROM flights_clean
+          WHERE FlightDate = (SELECT MAX(FlightDate) FROM flights_clean)
+        tolerance: 0.001
+      - name: scheduled_flights_latest_day
+        source_sql: >-
+          SELECT COUNT(*) FROM flights_clean
+          WHERE FlightDate = (SELECT MAX(FlightDate) FROM flights_clean)
+        tolerance: 0
+
+  # Your turn (step 4): add two reports here. Copy the OPS_OTP_DAILY entry above and change it.
+  #   OPS_CANCELLATIONS  name "Cancellations and diversions by airline", reads rda_otp_daily.
+  #                      One KPI, cancelled_flights_latest_day: the number of cancelled flights
+  #                      (Cancelled = 1) on the latest day in flights_clean. A count, so tolerance 0.
+  #   OPS_DELAY_CAUSES   name "Delay causes", reads flights_clean (date column FlightDate).
+  #                      One KPI, late_aircraft_delay_minutes_latest_day: SUM(LateAircraftDelay)
+  #                      on the latest day. Tolerance 0.001.
+  #   You choose owner, audience and critical (true or false). Be ready to say why.
+  #   Check your SQL first: on 30 Sept there were 25 cancelled flights and 71,898 minutes.
+
+  - id: DQ_SCORECARD
+    name: Data quality scorecard
+    owner: Data Quality Manager
+    audience: Ops Analytics team, data owners
+    critical: false
+    refresh_by: "06:30"
+    sources: [dq_scorecard, dq_daily_trend]
+    freshness: {table: dq_daily_trend, date_column: flight_date, max_lag_days: 1}
+    kpis:
+      - name: rules_failing
+        source_sql: SELECT COUNT(*) FROM dq_scorecard WHERE status <> 'PASS'
+        tolerance: 0
