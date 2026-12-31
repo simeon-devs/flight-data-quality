@@ -5,7 +5,7 @@ BTS_URL   := https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_
 OF_URL    := https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat
 DB        := data/out/flight_dq.duckdb
 
-.PHONY: setup data run first-run faults pii uat test all
+.PHONY: setup data run first-run faults pii uat monitor test all
 
 setup:
 	python3 -m venv .venv
@@ -30,10 +30,14 @@ uat:
 	$(PY) -I src/run_uat.py --db $(DB) --spec config/uat/rda_otp_daily.yaml --out reports/uat_rda_otp_daily.txt
 	$(PY) -I src/run_uat.py --db $(DB) --spec config/uat/flights_clean.yaml --out reports/uat_flights_clean.txt
 
+monitor:
+	$(PY) -I src/simulate_bi.py --db $(DB)
+	-$(PY) -I src/run_monitor.py --db $(DB) --out reports/report_health.md
+
 test:
 	$(PY) -m pytest
 
-all: run pii uat faults test
+all: run pii uat faults monitor test
 
 # First run with the OpenFlights reference only (shows the airport code finding)
 first-run:
