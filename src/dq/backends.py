@@ -34,10 +34,13 @@ class DuckDBBackend:
         "CREATE OR REPLACE MACRO sha2(s, bits) AS sha256(s)",
     ]
 
-    def __init__(self, con):
+    def __init__(self, con, create_macros: bool = True):
+        # A read-only connection cannot create macros. It still works on a database
+        # file the pipeline built, because the macros are saved in the file.
         self.con = con
-        for m in self.MACROS:
-            self.con.execute(m)
+        if create_macros:
+            for m in self.MACROS:
+                self.con.execute(m)
 
     def execute(self, sql: str) -> None:
         self.con.execute(sql)
